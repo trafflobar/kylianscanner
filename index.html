@@ -432,6 +432,7 @@
 
     .btn-outline {
       appearance: none;
+      text-decoration: none;
       background: rgba(16, 185, 129, 0.08);
       border: 1.2px solid rgba(16, 185, 129, 0.38);
       color: var(--emerald-hi);
@@ -636,6 +637,7 @@
       min-height: 48px;
       border: none;
       border-radius: 12px;
+      text-decoration: none;
       background: linear-gradient(135deg, #22c58b 0%, #10b981 100%);
       color: #04170f;
       font-size: 12.5px;
@@ -662,6 +664,7 @@
       min-height: 52px;
       border: 1.2px solid #263348;
       border-radius: 12px;
+      text-decoration: none;
       background: #151e2d;
       color: var(--emerald-hi);
       font-size: 13px;
@@ -846,9 +849,15 @@
       <div class="sub-cta-wrap">
         <div class="sub-cta-title">Pas encore de compte 1xBet avec le code <strong>ADL777</strong> ?</div>
         <div class="sub-cta-grid">
-          <button type="button" id="create-acc-btn" class="btn-outline">
+          <a
+            id="create-acc-btn"
+            class="btn-outline"
+            href="https://reffpa.com/L?tag=d_5883107m_45077c_&site=5883107&ad=45077&r=registration"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <span>🚀 Créer mon compte 1xBet (Code ADL777)</span>
-          </button>
+          </a>
           <button type="button" id="copy-promo-btn1" class="btn-dark">
             <span>📋 Copier ADL777</span>
           </button>
@@ -905,15 +914,27 @@
         Rechargez votre propre compte 1xBet maintenant, puis envoyez la capture d'écran de votre solde à Kylian sur Telegram.
       </p>
 
-      <button type="button" id="recharge-btn" class="cta-deposit">
+      <a
+        id="recharge-btn"
+        class="cta-deposit"
+        href="https://reffpa.com/L?tag=d_5883107m_45077c_&site=5883107&ad=45077&r=registration"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         <span>💰</span>
         <span>RECHARGER SUR 1XBET (CODE ADL777)</span>
-      </button>
+      </a>
 
-      <button type="button" id="dm-btn" class="cta-dm">
+      <a
+        id="dm-btn"
+        class="cta-dm"
+        href="https://t.me/Kylian777bot"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         <span>✉️</span>
         <span>Envoyer ma capture à Kylian<br>(@Kylian777bot)</span>
-      </button>
+      </a>
 
       <button type="button" id="back-btn" class="back-link">← Modifier mon ID ou changer de jeu</button>
     </section>
@@ -935,6 +956,7 @@
       };
 
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const isRealTelegram = Boolean(tg && tg.platform && tg.platform !== "unknown");
       if (tg) {
         try {
           tg.ready();
@@ -946,7 +968,7 @@
 
       function haptic(type) {
         try {
-          if (!tg || !tg.HapticFeedback) return;
+          if (!isRealTelegram || !tg.HapticFeedback) return;
           if (type === "warning" || type === "success") {
             tg.HapticFeedback.notificationOccurred(type);
           } else {
@@ -955,21 +977,27 @@
         } catch (e) {}
       }
 
-      function openExternal(url) {
+      function handleExternalClick(e, url) {
         haptic("light");
-        if (tg && typeof tg.openLink === "function") {
-          tg.openLink(url);
-        } else {
-          window.open(url, "_blank", "noopener,noreferrer");
+        if (isRealTelegram && typeof tg.openLink === "function") {
+          e.preventDefault();
+          try {
+            tg.openLink(url);
+          } catch (err) {
+            window.open(url, "_blank", "noopener,noreferrer");
+          }
         }
       }
 
-      function openTelegram(url) {
+      function handleTelegramClick(e, url) {
         haptic("light");
-        if (tg && typeof tg.openTelegramLink === "function") {
-          tg.openTelegramLink(url);
-        } else {
-          window.open(url, "_blank", "noopener,noreferrer");
+        if (isRealTelegram && typeof tg.openTelegramLink === "function") {
+          e.preventDefault();
+          try {
+            tg.openTelegramLink(url);
+          } catch (err) {
+            window.open(url, "_blank", "noopener,noreferrer");
+          }
         }
       }
 
@@ -1098,9 +1126,9 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
-      document.getElementById("create-acc-btn").addEventListener("click", () => openExternal(CONFIG.REF_URL));
-      document.getElementById("recharge-btn").addEventListener("click", () => openExternal(CONFIG.REF_URL));
-      document.getElementById("dm-btn").addEventListener("click", () => openTelegram(CONFIG.BOT_URL));
+      document.getElementById("create-acc-btn").addEventListener("click", (e) => handleExternalClick(e, CONFIG.REF_URL));
+      document.getElementById("recharge-btn").addEventListener("click", (e) => handleExternalClick(e, CONFIG.REF_URL));
+      document.getElementById("dm-btn").addEventListener("click", (e) => handleTelegramClick(e, CONFIG.BOT_URL));
       document.getElementById("copy-promo-btn1").addEventListener("click", copyPromo);
       document.getElementById("copy-promo-btn2").addEventListener("click", copyPromo);
     })();
