@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c12" />
+  <title>KYLIAN ALGO VIP — Scanner Quantique v4.2</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #080c12;
+      --bg-glow: rgba(16, 185, 129, 0.08);
+      --card: #0e141f;
+      --card-inner: #121a28;
+      --tile: #141c2b;
+      --border: #1e293b;
+      --border-soft: #172030;
+      --text: #f8fafc;
+      --muted: #8b9bb4;
+      --dim: #64748b;
+      --emerald: #10b981;
+      --emerald-hi: #34d399;
+      --emerald-deep: #059669;
+      --amber: #fbbf24;
+      --danger: #ef4444;
+      --danger-soft: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, var(--bg-glow), transparent 70%),
+        linear-gradient(180deg, #070b10 0%, #090e16 100%);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Top Header */
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(8, 12, 18, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.86); }
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: #ffffff;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--dim);
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .geo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: var(--emerald-hi);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main Wrapper */
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      padding: 16px 14px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.25s ease;
+    }
+
+    .card.error-mode {
+      border-color: rgba(239, 68, 68, 0.28);
+      padding: 22px 16px 20px;
+    }
+
+    /* Card Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+
+    .online-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .online-wrap strong {
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .timer-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--amber);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    /* Headings */
+    .hero-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.2px;
+      line-height: 1.25;
+    }
+
+    .hero-sub {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    .sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #9fb0c7;
+      margin-bottom: 10px;
+    }
+
+    /* Game Selector Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .game-btn {
+      appearance: none;
+      width: 100%;
+      background: var(--tile);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.08s ease;
+    }
+
+    .game-btn:active {
+      transform: scale(0.98);
+    }
+
+    .game-btn.full {
+      grid-column: span 2;
+    }
+
+    .game-btn.active {
+      border-color: var(--emerald);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(15, 29, 34, 0.92) 100%);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .game-ico {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .game-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .game-desc {
+      font-size: 10.5px;
+      color: var(--dim);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .game-btn.active .game-desc {
+      color: var(--emerald-hi);
+      font-weight: 600;
+    }
+
+    /* Input Block */
+    .input-box {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .id-input {
+      width: 100%;
+      height: 50px;
+      background: var(--card-inner);
+      border: 1.5px solid #222e42;
+      border-radius: 12px;
+      padding: 0 42px 0 16px;
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .id-input::placeholder {
+      color: #4f5f77;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+    }
+
+    .id-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .id-input.valid {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .input-check {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.7);
+      color: var(--emerald-hi);
+      font-size: 18px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .input-box.valid .input-check {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .input-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-bottom: 16px;
+      padding: 0 2px;
+    }
+
+    .input-meta .ok-hint {
+      color: var(--emerald-hi);
+    }
+
+    /* Primary Sync Button */
+    .sync-btn {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.55px;
+      text-transform: uppercase;
+      transition: all 0.22s ease;
+    }
+
+    .sync-btn:disabled {
+      background: #232d3f;
+      color: #8394ad;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .sync-btn.ready {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.35);
+    }
+
+    .sync-btn.ready:active {
+      transform: scale(0.985);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Divider & Account Row */
+    .sub-cta-wrap {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .sub-cta-title {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .sub-cta-title strong {
+      color: var(--emerald-hi);
+      font-weight: 800;
+    }
+
+    .sub-cta-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      appearance: none;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1.2px solid rgba(16, 185, 129, 0.38);
+      color: var(--emerald-hi);
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-outline:active {
+      transform: scale(0.98);
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .btn-dark {
+      appearance: none;
+      background: #131b29;
+      border: 1.2px solid #243044;
+      color: #f1f5f9;
+      border-radius: 11px;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-dark:active {
+      transform: scale(0.98);
+      background: #1b2639;
+    }
+
+    /* Screen 3: Deposit Modal / Card */
+    .hidden {
+      display: none !important;
+    }
+
+    .err-icon-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: rgba(239, 68, 68, 0.11);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f87171;
+    }
+
+    .err-pill {
+      display: table;
+      margin: 0 auto 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: var(--danger-soft);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .err-title {
+      text-align: center;
+      font-size: 19.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .err-desc {
+      text-align: center;
+      font-size: 12.5px;
+      color: #9fb0c7;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .err-desc .id-hl {
+      color: var(--emerald-hi);
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .err-desc strong {
+      color: #ffffff;
+    }
+
+    .info-panel {
+      background: #101723;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 13px;
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      font-size: 12.5px;
+    }
+
+    .info-k {
+      color: var(--muted);
+    }
+
+    .info-v-red {
+      color: #f87171;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .info-v-green {
+      color: var(--emerald-hi);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .promo-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: var(--emerald-hi);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .promo-chip:active {
+      transform: scale(0.97);
+    }
+
+    .pay-divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 10px 0 11px;
+    }
+
+    .pay-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .pay-chip {
+      background: #141d2d;
+      border: 1px solid #202c40;
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .err-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .cta-deposit {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #22c58b 0%, #10b981 100%);
+      color: #04170f;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.30);
+      margin-bottom: 9px;
+      padding: 10px 10px;
+    }
+
+    .cta-deposit:active {
+      transform: scale(0.985);
+    }
+
+    .cta-dm {
+      width: 100%;
+      min-height: 52px;
+      border: 1.2px solid #263348;
+      border-radius: 12px;
+      background: #151e2d;
+      color: var(--emerald-hi);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 9px 12px;
+    }
+
+    .cta-dm:active {
+      transform: scale(0.985);
+      background: #1b273a;
+    }
+
+    .back-link {
+      appearance: none;
+      background: none;
+      border: none;
+      display: block;
+      margin: 13px auto 0;
+      color: var(--dim);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .footer {
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+      padding: 12px 10px 6px;
+      font-size: clamp(9.5px, 2.75vw, 11px);
+      color: var(--dim);
+      border-top: 1px solid var(--border-soft);
+      margin-top: 14px;
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f2920;
+      border: 1px solid #10b981;
+      color: #a7f3d0;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 360px) {
+      .sub-cta-grid {
+        grid-template-columns: 1fr;
+      }
+      .info-row {
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="pulse-dot"></span>
+        <div>
+          <div class="brand-title">KYLIAN ALGO VIP</div>
+          <div class="brand-sub">Scanner Quantique v4.2</div>
+        </div>
+      </div>
+      <div class="geo-badge">🇨🇮 CÔTE D'IVOIRE</div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- SCREEN 1 & 2: SELECTION & ID INPUT -->
+    <section id="view-form" class="card">
+      <div class="status-bar">
+        <div class="online-wrap">
+          <span class="mini-dot"></span>
+          <span>En ligne: <strong id="online-count">162</strong></span>
+        </div>
+        <div class="timer-wrap">
+          <span>⏳</span>
+          <span id="countdown">04:23</span>
+        </div>
+      </div>
+
+      <h1 class="hero-title">Activer la Détection en Direct</h1>
+      <p class="hero-sub">Sélectionnez votre jeu et synchronisez votre compte joueur 1xBet</p>
+
+      <div class="sec-label">1. CHOISISSEZ VOTRE JEU :</div>
+      <div class="games-grid" id="games-grid">
+        <button type="button" class="game-btn active" data-game="Aviator">
+          <span class="game-ico">✈️</span>
+          <div>
+            <div class="game-name">Aviator</div>
+            <div class="game-desc">x2.50 – x5.00+</div>
+          </div>
+        </button>
+
+        <button type="button" class="game-btn" data-game="Mines">
+          <span class="game-ico">💎</span>
+          <div>
+            <div class="game-name">Mines</div>
+            <div class="game-desc">Grille 5x5 (Étoiles)</div>
+          </div>
+        </button>
+
+        <button type="button" class="game-btn" data-game="Crash">
+          <span class="game-ico">💥</span>
+          <div>
+            <div class="game-name">Crash</div>
+            <div class="game-desc">Radar instantané</div>
+          </div>
+        </button>
+
+        <button type="button" class="game-btn" data-game="Penalty">
+          <span class="game-ico">⚽</span>
+          <div>
+            <div class="game-name">Penalty</div>
+            <div class="game-desc">Zones sécurisées</div>
+          </div>
+        </button>
+
+        <button type="button" class="game-btn full" data-game="Apple of Fortune">
+          <span class="game-ico">🍏</span>
+          <div>
+            <div class="game-name">Apple of Fortune</div>
+            <div class="game-desc">Chemin des pommes dorées</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="sec-label">2. ID DE VOTRE COMPTE 1XBET :</div>
+      <div class="input-box" id="id-input-box">
+        <input
+          id="player-id"
+          class="id-input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="12"
+          autocomplete="off"
+          placeholder="Ex : 18049281"
+        />
+        <span class="input-check">✓</span>
+      </div>
+
+      <div class="input-meta">
+        <span id="format-hint">Format : 8 à 12 chiffres</span>
+        <span>Devise : XOF / FCFA</span>
+      </div>
+
+      <button type="button" id="sync-btn" class="sync-btn" disabled>
+        <span>⚡</span>
+        <span>SYNCHRONISER LE SCANNER</span>
+      </button>
+
+      <div class="sub-cta-wrap">
+        <div class="sub-cta-title">Pas encore de compte 1xBet avec le code <strong>ADL777</strong> ?</div>
+        <div class="sub-cta-grid">
+          <button type="button" id="create-acc-btn" class="btn-outline">
+            <span>🚀 Créer mon compte 1xBet (Code ADL777)</span>
+          </button>
+          <button type="button" id="copy-promo-btn1" class="btn-dark">
+            <span>📋 Copier ADL777</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: DEPOSIT REQUIRED ALERT -->
+    <section id="view-deposit" class="card error-mode hidden">
+      <div class="err-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+
+      <div class="err-pill">SYNCHRONISATION ÉCHOUÉE</div>
+      <h2 class="err-title">Solde Joueur Insuffisant</h2>
+      <p class="err-desc">
+        Le radar (<span id="selected-game-label">Aviator</span>) a bien détecté votre ID
+        <span class="id-hl" id="detected-id">#18923457</span>, mais la clé de calcul
+        <strong>exige un solde actif</strong> sur votre compte 1xBet pour calibrer l'algorithme.
+      </p>
+
+      <div class="info-panel">
+        <div class="info-row">
+          <span class="info-k">Dépôt minimum :</span>
+          <span class="info-v-red">1 200 FCFA</span>
+        </div>
+        <div class="info-row">
+          <span class="info-k">Recommandé (Bonus +200%) :</span>
+          <span class="info-v-green">1 500 – 2 000 FCFA</span>
+        </div>
+        <div class="info-row">
+          <span class="info-k">Code promo :</span>
+          <button type="button" id="copy-promo-btn2" class="promo-chip">
+            <span>ADL777</span>
+            <span>📋</span>
+          </button>
+        </div>
+
+        <div class="pay-divider"></div>
+        <div class="pay-label">MOYENS ACCEPTÉS EN CÔTE D'IVOIRE 🇨🇮 :</div>
+        <div class="pay-grid">
+          <div class="pay-chip"><span>🐧</span><span>Wave CI</span></div>
+          <div class="pay-chip"><span>🍊</span><span>Orange Money</span></div>
+          <div class="pay-chip"><span>🟡</span><span>MTN MoMo</span></div>
+          <div class="pay-chip"><span>🔵</span><span>Moov Money</span></div>
+        </div>
+      </div>
+
+      <p class="err-hint">
+        Rechargez votre propre compte 1xBet maintenant, puis envoyez la capture d'écran de votre solde à Kylian sur Telegram.
+      </p>
+
+      <button type="button" id="recharge-btn" class="cta-deposit">
+        <span>💰</span>
+        <span>RECHARGER SUR 1XBET (CODE ADL777)</span>
+      </button>
+
+      <button type="button" id="dm-btn" class="cta-dm">
+        <span>✉️</span>
+        <span>Envoyer ma capture à Kylian<br>(@Kylian777bot)</span>
+      </button>
+
+      <button type="button" id="back-btn" class="back-link">← Modifier mon ID ou changer de jeu</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Algorithme certifié • Développé pour la communauté Côte d'Ivoire 🇨🇮
+  </footer>
+
+  <div id="toast" class="toast">✅ Code promo ADL777 copié !</div>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        PROMO_CODE: "ADL777",
+        REF_URL: "https://reffpa.com/L?tag=d_5883107m_45077c_&site=5883107&ad=45077&r=registration",
+        BOT_URL: "https://t.me/Kylian777bot",
+        ADMIN_NAME: "Kylian"
+      };
+
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#080c12");
+          if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#080c12");
+        } catch (e) {}
+      }
+
+      function haptic(type) {
+        try {
+          if (!tg || !tg.HapticFeedback) return;
+          if (type === "warning" || type === "success") {
+            tg.HapticFeedback.notificationOccurred(type);
+          } else {
+            tg.HapticFeedback.impactOccurred(type || "light");
+          }
+        } catch (e) {}
+      }
+
+      function openExternal(url) {
+        haptic("light");
+        if (tg && typeof tg.openLink === "function") {
+          tg.openLink(url);
+        } else {
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
+      }
+
+      function openTelegram(url) {
+        haptic("light");
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(url);
+        } else {
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
+      }
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      async function copyPromo() {
+        haptic("success");
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(CONFIG.PROMO_CODE);
+          } else {
+            const tmp = document.createElement("textarea");
+            tmp.value = CONFIG.PROMO_CODE;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand("copy");
+            document.body.removeChild(tmp);
+          }
+          showToast("✅ Code promo " + CONFIG.PROMO_CODE + " copié !");
+        } catch (e) {
+          showToast("Code promo : " + CONFIG.PROMO_CODE);
+        }
+      }
+
+      // Game selector
+      let selectedGame = "Aviator";
+      const gameButtons = document.querySelectorAll("#games-grid .game-btn");
+      gameButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          gameButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedGame = btn.dataset.game || "Aviator";
+          haptic("light");
+        });
+      });
+
+      // Live online fluctuation & session countdown
+      const onlineEl = document.getElementById("online-count");
+      let onlineVal = 162;
+      setInterval(() => {
+        const delta = Math.floor(Math.random() * 5) - 2;
+        onlineVal = Math.max(144, Math.min(186, onlineVal + delta));
+        onlineEl.textContent = String(onlineVal);
+      }, 4200);
+
+      const countdownEl = document.getElementById("countdown");
+      let totalSeconds = 4 * 60 + 23;
+      setInterval(() => {
+        totalSeconds = totalSeconds > 15 ? totalSeconds - 1 : 4 * 60 + 45;
+        const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+        const s = String(totalSeconds % 60).padStart(2, "0");
+        countdownEl.textContent = m + ":" + s;
+      }, 1000);
+
+      // ID Validation (>= 8 digits activates button)
+      const idInput = document.getElementById("player-id");
+      const idBox = document.getElementById("id-input-box");
+      const formatHint = document.getElementById("format-hint");
+      const syncBtn = document.getElementById("sync-btn");
+      const viewForm = document.getElementById("view-form");
+      const viewDeposit = document.getElementById("view-deposit");
+      const detectedIdEl = document.getElementById("detected-id");
+      const selectedGameEl = document.getElementById("selected-game-label");
+
+      let wasValid = false;
+      function updateValidation() {
+        const cleaned = idInput.value.replace(/\D/g, "").slice(0, 12);
+        if (idInput.value !== cleaned) {
+          idInput.value = cleaned;
+        }
+        const isValid = cleaned.length >= 8;
+        if (isValid && !wasValid) haptic("light");
+        wasValid = isValid;
+
+        idInput.classList.toggle("valid", isValid);
+        idBox.classList.toggle("valid", isValid);
+        syncBtn.disabled = !isValid;
+        syncBtn.classList.toggle("ready", isValid);
+
+        if (isValid) {
+          formatHint.textContent = "✓ ID valide (" + cleaned.length + " chiffres)";
+          formatHint.classList.add("ok-hint");
+        } else {
+          formatHint.textContent = "Format : 8 à 12 chiffres";
+          formatHint.classList.remove("ok-hint");
+        }
+      }
+
+      idInput.addEventListener("input", updateValidation);
+
+      // Sync click -> brief calibration -> deposit modal
+      let syncing = false;
+      syncBtn.addEventListener("click", () => {
+        const val = idInput.value.replace(/\D/g, "");
+        if (val.length < 8 || syncing) return;
+
+        syncing = true;
+        haptic("medium");
+        idInput.blur();
+        syncBtn.innerHTML = '<span class="spinner"></span><span>SYNCHRONISATION #' + val + '...</span>';
+
+        setTimeout(() => {
+          detectedIdEl.textContent = "#" + val;
+          selectedGameEl.textContent = selectedGame;
+          viewForm.classList.add("hidden");
+          viewDeposit.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          haptic("warning");
+
+          syncing = false;
+          syncBtn.innerHTML = '<span>⚡</span><span>SYNCHRONISER LE SCANNER</span>';
+        }, 1250);
+      });
+
+      document.getElementById("back-btn").addEventListener("click", () => {
+        haptic("light");
+        viewDeposit.classList.add("hidden");
+        viewForm.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("create-acc-btn").addEventListener("click", () => openExternal(CONFIG.REF_URL));
+      document.getElementById("recharge-btn").addEventListener("click", () => openExternal(CONFIG.REF_URL));
+      document.getElementById("dm-btn").addEventListener("click", () => openTelegram(CONFIG.BOT_URL));
+      document.getElementById("copy-promo-btn1").addEventListener("click", copyPromo);
+      document.getElementById("copy-promo-btn2").addEventListener("click", copyPromo);
+    })();
+  </script>
+</body>
+</html>
